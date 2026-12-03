@@ -1,0 +1,22 @@
+name: Basic CI Pipeline
+
+# Trigger the pipeline whenever code is pushed to main
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  verify-pipeline:
+    # Run on a free Ubuntu Linux virtual machine
+    runs-on: ubuntu-latest
+
+    steps:
+      # Download your repository code onto the virtual machine
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Run a simple test command
+      - name: Check files and run test
+        run: |
+          echo "Pipeline started successfully!"
+          ls -la
