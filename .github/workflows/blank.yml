@@ -1,22 +1,37 @@
-name: Basic CI Pipeline
 
-# Trigger the pipeline whenever code is pushed to main
+name: CodeSonar Analysis
+
 on:
-  push:
-    branches: [ main ]
+  workflow_dispatch:
 
 jobs:
-  verify-pipeline:
-    # Run on a free Ubuntu Linux virtual machine
-    runs-on: ubuntu-latest
+  codesonar-analysis:
+    name: Run CodeSonar Analysis
+    runs-on: [self-hosted, Windows, X64]
 
     steps:
-      # Download your repository code onto the virtual machine
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      # Run a simple test command
-      - name: Check files and run test
+      - name: Start CodeSonar Analysis
+        shell: powershell
         run: |
-          echo "Pipeline started successfully!"
-          ls -la
+          Write-Host "Starting CodeSonar Analysis"
+
+          $codeSonar = "C:\Program Files\CodeSecure\CodeSonar\codesonar\bin\codesonar.exe"
+
+          & $codeSonar analyze "D:\CodeSonarWork\C_Project_Demo" "http://127.0.0.1:7340" -foreground -clean -hubuser Hitha -hubpwfile "C:\ProgramData\Jenkins\.jenkins\workspace\CodeSonar_C_Analysis\pwd.txt" gcc -c -Wall "D:\C programs\main.c"
+
+          if ($LASTEXITCODE -ne 0) {
+              throw "CodeSonar analysis failed"
+          }
+
+      - name: Download CodeSonar HTML Report
+        shell: powershell
+        run: |
+          Write-Host "Downloading CodeSonar Report"
+
+          $codeSonar = "C:\Program Files\CodeSecure\CodeSonar\codesonar\bin\codesonar.exe"
+
+          & $codeSonar get -hubuser Hitha -hubpwfile "C:\ProgramData\Jenkins\.jenkins\workspace\CodeSonar_C_Analysis\pwd.txt" "http://127.0.0.1:7340/report/aid-93-analysis.html"
+
+          if ($LASTEXITCODE -ne 0) {
+              throw "Report download failed"
+          }
